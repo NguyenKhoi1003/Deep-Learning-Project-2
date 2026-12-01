@@ -1,14 +1,16 @@
 import json
-from collections import Counter
+import os
+import shutil
 import numpy as np
 from pandas import read_csv
 from PIL import Image
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from tensorflow.keras.models import Model
 from tensorflow.keras.layers import (Input, Rescaling, RandomRotation, RandomTranslation, RandomContrast, Conv2D,
                                      BatchNormalization, Activation, MaxPooling2D, Dropout, Permute, Reshape,
                                      Dense, LSTM, Bidirectional, RepeatVector, TimeDistributed, Attention,
                                      Concatenate)
-from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, LambdaCallback
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, CSVLogger
 from tensorflow.keras.utils import set_random_seed
 
 set_random_seed(42)
@@ -25,6 +27,11 @@ num_classes = vocab['num_classes']
 
 seq_len = 11
 
+# Results folder: best.weights.h5, training_log.csv, vocabulary.json, evaluation_results.json
+OUT_DIR = DATA_DIR + '/model_attention'
+os.makedirs(OUT_DIR, exist_ok=True)
+shutil.copy(DATA_DIR + '/character_vocabulary.json', OUT_DIR + '/vocabulary.json')
+
 
 # 2. Load colour images and encode labels as character IDs
 def load_split(split):
@@ -40,15 +47,6 @@ X_test, y_test = load_split('test')
 
 print("X_train:", X_train.shape)
 print("y_train:", y_train.shape)
-
-
-def decode(ids):
-    return ''.join(id_to_char[int(i)] for i in ids)
-
-
-# CER = share of wrong characters, exact match = share of codes with all 11 characters right
-def score(y_pred, y_true):
-    return (y_pred != y_true).mean(), (y_pred == y_true).all(axis=1).mean()
 
 
 # 3. CNN + BiLSTM Encoder, LSTM Decoder with Attention
@@ -106,6 +104,10 @@ model.summary()
 
 # 4. Decode with the ISO 6346 container code rules:
 #    3 letters + U/J/Z, 6 digits, 1 check digit computed from the first 10 characters
+def decode(ids):
+    return ''.join(id_to_char[int(i)] for i in ids)
+
+
 letter_values = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', [10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24,
                                                          25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38]))
 
@@ -142,22 +144,15 @@ def decode_iso(probs):
                 best, best_score = candidate, score
     return best
 
+
 def predict(X):
     probs = model.predict(X, verbose=0)
     return np.asarray([decode_iso(p) for p in probs])
 
 
-# 5. Train, printing validation CER and exact match after every epoch
-def show_val_scores(epoch, logs):
-    y_pred = predict(X_val)
-    cer, exact = score(y_pred, y_val)
-    print('\nval_cer=%.4f | val_exact=%.4f' % (cer, exact))
-    for i in range(3):
-        print('  label=%r | pred=%r' % (decode(y_val[i]), decode(y_pred[i])))
-
-
+# 5. Train
 callbacks = [
-    LambdaCallback(on_epoch_end=show_val_scores),
+    CSVLogger(OUT_DIR + '/training_log.csv'),
     EarlyStopping(monitor='val_loss', patience=15, restore_best_weights=True),
     ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=6)
 ]
@@ -171,23 +166,33 @@ model.fit(
     verbose=2
 )
 
-model.save_weights(DATA_DIR + '/task3_model.weights.h5')
+model.save_weights(OUT_DIR + '/best.weights.h5')
 
 
-# 6. Evaluate on the test set
-y_pred = predict(X_test)
-print('Test CER=%.4f | Exact match=%.4f' % score(y_pred, y_test))
+# 6. Evaluate on the validation and test sets
+#    CER = share of wrong characters, Exact_Match = share of codes with all 11 characters right,
+#    MAE / RMSE / R2 / NSE are computed on the character IDs
+def evaluate(X, y):
+    y_pred = predict(X)
+    correct = y_pred == y
+    r2 = r2_score(y.ravel(), y_pred.ravel())
+    return {'CER': 1 - correct.mean(),
+            'Exact_Match': correct.all(axis=1).mean(),
+            'MAE': mean_absolute_error(y.ravel(), y_pred.ravel()),
+            'RMSE': np.sqrt(mean_squared_error(y.ravel(), y_pred.ravel())),
+            'R2': r2,
+            'NSE': r2,
+            'valid_samples': len(y),
+            'total_samples': len(y),
+            'coverage': 1.0}
 
-# Error analysis on the validation set
-print('Validation error analysis:')
-y_val_pred = predict(X_val)
 
-missed = Counter()
-for true, pred in zip(y_val, y_val_pred):
-    missed.update(id_to_char[t] for t, p in zip(true, pred) if t != p)
-print('Most missed characters:', missed.most_common(10))
-print('CER by label length:', {seq_len: round(score(y_val_pred, y_val)[0], 4)})
+results = {'validation': evaluate(X_val, y_val), 'test': evaluate(X_test, y_test)}
+print(json.dumps(results, indent=4))
 
-errors = [i for i in range(len(y_val)) if (y_val_pred[i] != y_val[i]).any()]
-for i in errors[:5]:
-    print('  label=%r | pred=%r' % (decode(y_val[i]), decode(y_val_pred[i])))
+with open(OUT_DIR + '/evaluation_results.json', 'w') as f:
+    json.dump(results, f, indent=4)
+
+y_pred = predict(X_test[:5])
+for i in range(5):
+    print('label=%s | pred=%s' % (decode(y_test[i]), decode(y_pred[i])))
