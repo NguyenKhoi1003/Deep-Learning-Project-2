@@ -1,0 +1,6 @@
+Metric,Count
+Valid manifest records,4791
+Processed manifest records,4791
+Existing crop paths in manifest,4791
+Actual PNG files in crop directory,4791
+Processing errors,0

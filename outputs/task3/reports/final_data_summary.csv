@@ -1,0 +1,15 @@
+Metric,Value
+Total XML files,4859
+Successfully parsed XML,4859
+Failed XML,0
+Total extracted objects,4859
+Valid manifest records,4791
+Unique container codes,1319
+Successfully processed crops,4791
+Existing crop files,4791
+Crop processing errors,0
+Train samples,3296
+Validation samples,732
+Test samples,763
+Training vocabulary size,35
+Number of CTC classes,36
