@@ -1,11 +1,17 @@
+import json
+import os
 import numpy as np
 from pandas import read_csv
 from tensorflow.keras.models import Model
 from tensorflow.keras.layers import Input, LSTM, Dense, RepeatVector, TimeDistributed, Attention, Concatenate
-from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, CSVLogger
 from tensorflow.keras.utils import set_random_seed
 
 set_random_seed(42)
+
+# Results folder: best.weights.h5, training_log.csv, evaluation_results.json
+OUT_DIR = 'outputs/task2/model_attention'
+os.makedirs(OUT_DIR, exist_ok=True)
 
 # 1. Load the 3 scaled splits
 features = ['Production', 'hour_sin', 'hour_cos', 'doy_sin', 'doy_cos']
@@ -68,6 +74,7 @@ model.summary()
 
 # Stop when validation loss stops improving and keep the best weights
 callbacks = [
+    CSVLogger(OUT_DIR + '/training_log.csv'),
     EarlyStopping(monitor='val_loss', patience=15, restore_best_weights=True),
     ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=4)
 ]
@@ -80,12 +87,15 @@ model.fit(
     callbacks=callbacks
 )
 
-# 4. Convert predictions and true values back to MWh using the train min/max
+model.save_weights(OUT_DIR + '/best.weights.h5')
+
+# 4. Convert values back to MWh using the train min/max
 p_min = train['Production_MWh'].min()
 p_max = train['Production_MWh'].max()
 
-y_pred = model.predict(X_test).reshape(-1, n_pred) * (p_max - p_min) + p_min
-y_true = y_test.reshape(-1, n_pred) * (p_max - p_min) + p_min
+
+def to_mwh(y):
+    return y.reshape(-1, n_pred) * (p_max - p_min) + p_min
 
 
 # 5. Evaluate R2, NSE, MAE, RMSE for each step and for all 5 steps
@@ -94,12 +104,27 @@ def evaluate(y_true, y_pred):
     nse = 1 - np.sum((y_true - y_pred) ** 2) / np.sum((y_true - np.mean(y_true)) ** 2)
     mae = np.mean(np.abs(y_true - y_pred))
     rmse = np.sqrt(np.mean((y_true - y_pred) ** 2))
-    return r2, nse, mae, rmse
+    return {'R2': r2, 'NSE': nse, 'MAE': mae, 'RMSE': rmse}
 
 
-for h in range(n_pred):
-    print('t+%d -> R2: %.4f, NSE: %.4f, MAE: %.2f, RMSE: %.2f' % ((h + 1,) + evaluate(y_true[:, h], y_pred[:, h])))
-print('All -> R2: %.4f, NSE: %.4f, MAE: %.2f, RMSE: %.2f' % evaluate(y_true.reshape(-1), y_pred.reshape(-1)))
+def evaluate_split(X, y):
+    y_pred = to_mwh(model.predict(X, verbose=0))
+    y_true = to_mwh(y)
+    result = {}
+    for h in range(n_pred):
+        result['t+%d' % (h + 1)] = evaluate(y_true[:, h], y_pred[:, h])
+    result['All'] = evaluate(y_true.reshape(-1), y_pred.reshape(-1))
+    return result
 
+
+results = {'validation': evaluate_split(X_val, y_val), 'test': evaluate_split(X_test, y_test)}
+
+for step, m in results['test'].items():
+    print('%s -> R2: %.4f, NSE: %.4f, MAE: %.2f, RMSE: %.2f' % (step, m['R2'], m['NSE'], m['MAE'], m['RMSE']))
+
+with open(OUT_DIR + '/evaluation_results.json', 'w') as f:
+    json.dump(results, f, indent=4)
+
+y_pred = to_mwh(model.predict(X_test[:1], verbose=0))
 print("First prediction:", y_pred[0])
-print("First actual    :", y_true[0])
+print("First actual    :", to_mwh(y_test[:1])[0])
