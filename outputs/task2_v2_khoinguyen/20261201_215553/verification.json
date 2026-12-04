@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "test_predictions": 38730,
+  "negative_predictions": 0,
+  "checkpoint_reload_max_difference": 0.00048437499935971573,
+  "metrics_recomputed_with": "sklearn",
+  "tests_passed": 10
+}

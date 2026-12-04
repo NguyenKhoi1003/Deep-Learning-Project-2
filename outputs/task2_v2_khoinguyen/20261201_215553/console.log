@@ -1,0 +1,89 @@
+Output: C:\Users\ADMIN\Renewable-Energy-Forecasting\outputs\task2_v2\20261201_215553
+Data: 51864 rows | Missing cells: 0
+DST days: {23: 6, 24: 2149, 25: 6}
+12 repeated-hour rows have unknown order; no averaging or interpolation.
+Train / validation / test windows: 36156 7746 7746
+GPU: NVIDIA GeForce RTX 3060 Laptop GPU
+Parameters: 89,154 | Max epochs: 40 | Steps/epoch: 283
+Epoch 1/40
+283/283 - 8s - 29ms/step - loss: 0.0029 - mae: 0.0370 - val_loss: 0.0045 - val_mae: 0.0461 - learning_rate: 0.0010
+Epoch 2/40
+283/283 - 9s - 32ms/step - loss: 0.0024 - mae: 0.0342 - val_loss: 0.0046 - val_mae: 0.0458 - learning_rate: 0.0010
+Epoch 3/40
+283/283 - 10s - 35ms/step - loss: 0.0024 - mae: 0.0338 - val_loss: 0.0051 - val_mae: 0.0497 - learning_rate: 0.0010
+Epoch 4/40
+
+Epoch 4: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+283/283 - 9s - 31ms/step - loss: 0.0023 - mae: 0.0335 - val_loss: 0.0046 - val_mae: 0.0467 - learning_rate: 0.0010
+Epoch 5/40
+283/283 - 10s - 36ms/step - loss: 0.0023 - mae: 0.0329 - val_loss: 0.0044 - val_mae: 0.0444 - learning_rate: 5.0000e-04
+Epoch 6/40
+283/283 - 8s - 27ms/step - loss: 0.0022 - mae: 0.0327 - val_loss: 0.0044 - val_mae: 0.0439 - learning_rate: 5.0000e-04
+Epoch 7/40
+283/283 - 9s - 32ms/step - loss: 0.0022 - mae: 0.0324 - val_loss: 0.0044 - val_mae: 0.0448 - learning_rate: 5.0000e-04
+Epoch 8/40
+283/283 - 8s - 29ms/step - loss: 0.0022 - mae: 0.0322 - val_loss: 0.0043 - val_mae: 0.0438 - learning_rate: 5.0000e-04
+Epoch 9/40
+283/283 - 9s - 33ms/step - loss: 0.0022 - mae: 0.0320 - val_loss: 0.0043 - val_mae: 0.0439 - learning_rate: 5.0000e-04
+Epoch 10/40
+283/283 - 9s - 33ms/step - loss: 0.0022 - mae: 0.0318 - val_loss: 0.0043 - val_mae: 0.0435 - learning_rate: 5.0000e-04
+Epoch 11/40
+283/283 - 9s - 33ms/step - loss: 0.0021 - mae: 0.0318 - val_loss: 0.0043 - val_mae: 0.0437 - learning_rate: 5.0000e-04
+Epoch 12/40
+283/283 - 9s - 30ms/step - loss: 0.0021 - mae: 0.0316 - val_loss: 0.0044 - val_mae: 0.0444 - learning_rate: 5.0000e-04
+Epoch 13/40
+283/283 - 9s - 30ms/step - loss: 0.0021 - mae: 0.0315 - val_loss: 0.0044 - val_mae: 0.0439 - learning_rate: 5.0000e-04
+Epoch 14/40
+
+Epoch 14: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+283/283 - 8s - 30ms/step - loss: 0.0021 - mae: 0.0314 - val_loss: 0.0044 - val_mae: 0.0442 - learning_rate: 5.0000e-04
+Epoch 15/40
+283/283 - 12s - 43ms/step - loss: 0.0021 - mae: 0.0310 - val_loss: 0.0043 - val_mae: 0.0441 - learning_rate: 2.5000e-04
+Epoch 16/40
+283/283 - 11s - 40ms/step - loss: 0.0020 - mae: 0.0309 - val_loss: 0.0043 - val_mae: 0.0437 - learning_rate: 2.5000e-04
+Epoch 17/40
+
+Epoch 17: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+283/283 - 12s - 43ms/step - loss: 0.0020 - mae: 0.0308 - val_loss: 0.0043 - val_mae: 0.0439 - learning_rate: 2.5000e-04
+Epoch 18/40
+283/283 - 10s - 35ms/step - loss: 0.0020 - mae: 0.0306 - val_loss: 0.0043 - val_mae: 0.0439 - learning_rate: 1.2500e-04
+Epoch 19/40
+283/283 - 10s - 34ms/step - loss: 0.0020 - mae: 0.0306 - val_loss: 0.0043 - val_mae: 0.0437 - learning_rate: 1.2500e-04
+Epoch 19: early stopping
+Restoring model weights from the end of the best epoch: 11.
+
+VALIDATION METRICS (original units)
+                R2    NSE       MAE      RMSE
+aggregation                                  
+h1          0.9739 0.9739  419.8532  714.5168
+h2          0.9323 0.9323  760.0286 1151.4826
+h3          0.8888 0.8888 1034.3448 1475.2405
+h4          0.8459 0.8459 1257.5136 1736.4485
+h5          0.8049 0.8049 1444.0836 1952.8166
+Overall     0.8892 0.8892  983.1648 1472.5167
+
+VALIDATION COMPARISON
+                 R2    NSE       MAE      RMSE
+V2           0.8892 0.8892  983.1648 1472.5167
+persistence  0.7438 0.7438 1569.9096 2239.0682
+seasonal_24h 0.1252 0.1252 3053.9475 4137.6478
+
+TEST METRICS (original units)
+                R2    NSE       MAE      RMSE
+aggregation                                  
+h1          0.9493 0.9493  503.3659  913.1100
+h2          0.8761 0.8761  910.9049 1426.9789
+h3          0.8078 0.8078 1220.1600 1776.4715
+h4          0.7534 0.7534 1450.0568 2011.1561
+h5          0.7084 0.7084 1627.9962 2186.3078
+Overall     0.8191 0.8191 1142.4967 1723.4025
+
+TEST COMPARISON
+                 R2    NSE       MAE      RMSE
+V2           0.8191 0.8191 1142.4967 1723.4025
+persistence  0.6314 0.6314 1720.2166 2460.0743
+seasonal_24h 0.1516 0.1516 2772.6076 3732.3801
+V1_saved     0.7273 0.7273 1593.9820 2116.0017
+
+Completed 19 epochs; best epoch: 11
+Saved: C:\Users\ADMIN\Renewable-Energy-Forecasting\outputs\task2_v2\20261201_215553

@@ -1,0 +1,145 @@
+<!doctype html>
+    <html lang="vi"><head><meta charset="utf-8">
+    <title>Task 2 - Kết quả dự báo</title>
+    <style>
+    body {font-family:Arial,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#202b35;line-height:1.6}
+    table {border-collapse:collapse;width:100%;margin:16px 0} th,td {border:1px solid #dce1e6;padding:8px;text-align:right}
+    th {background:#edf4f8} img {max-width:100%} a {color:#1565a0}
+    </style></head><body>
+    <h1>Task 2: Encoder–Decoder LSTM + Attention</h1>
+    <p>Dự báo 5 giờ từ 24 giờ lịch sử. CSV: Energy Production Dataset.csv.<br>
+    Train / validation / test: 36,156 / 7,746 / 7,746 cửa sổ.<br>
+    Đã chạy 12 epochs, khôi phục epoch tốt nhất: 7 theo validation.
+    Thời gian: 61.5 giây.</p>
+    <p>Metric tính sau inverse scaling. R² và NSE trùng công thức trong cách tính này.
+    Overall gộp các cặp forecast origin/horizon; MAE và RMSE dùng đơn vị Production gốc.</p>
+    <h2>Metric theo từng horizon</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>R2</th>
+      <th>NSE</th>
+      <th>MAE</th>
+      <th>RMSE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>h1</th>
+      <td>0.8525</td>
+      <td>0.8525</td>
+      <td>1,156.6628</td>
+      <td>1,557.5916</td>
+    </tr>
+    <tr>
+      <th>h2</th>
+      <td>0.7823</td>
+      <td>0.7823</td>
+      <td>1,404.4749</td>
+      <td>1,891.5069</td>
+    </tr>
+    <tr>
+      <th>h3</th>
+      <td>0.7212</td>
+      <td>0.7212</td>
+      <td>1,621.7522</td>
+      <td>2,139.4712</td>
+    </tr>
+    <tr>
+      <th>h4</th>
+      <td>0.6684</td>
+      <td>0.6684</td>
+      <td>1,805.2107</td>
+      <td>2,332.4609</td>
+    </tr>
+    <tr>
+      <th>h5</th>
+      <td>0.6116</td>
+      <td>0.6116</td>
+      <td>1,981.8093</td>
+      <td>2,523.0371</td>
+    </tr>
+    <tr>
+      <th>Overall (pooled)</th>
+      <td>0.7273</td>
+      <td>0.7273</td>
+      <td>1,593.9820</td>
+      <td>2,116.0017</td>
+    </tr>
+  </tbody>
+</table>
+    <h2>So sánh baseline</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>R2</th>
+      <th>NSE</th>
+      <th>MAE</th>
+      <th>RMSE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>LSTM Encoder-Decoder + Attention</th>
+      <td>0.7273</td>
+      <td>0.7273</td>
+      <td>1,593.9820</td>
+      <td>2,116.0017</td>
+    </tr>
+    <tr>
+      <th>Persistence</th>
+      <td>0.6314</td>
+      <td>0.6314</td>
+      <td>1,720.2166</td>
+      <td>2,460.0743</td>
+    </tr>
+  </tbody>
+</table>
+    <h2>Learning curve và một cửa sổ dự báo</h2><img src="training_and_forecast.png" alt="Learning curve và dự báo 5 giờ">
+    <h2>Cửa sổ test đầu tiên</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Timestamp (UTC)</th>
+      <th>Actual</th>
+      <th>Predicted</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2025-01-10 19:00:00+00:00</td>
+      <td>2,510.00</td>
+      <td>2,799.90</td>
+    </tr>
+    <tr>
+      <td>2025-01-10 20:00:00+00:00</td>
+      <td>2,734.00</td>
+      <td>2,920.82</td>
+    </tr>
+    <tr>
+      <td>2025-01-10 21:00:00+00:00</td>
+      <td>2,750.00</td>
+      <td>2,920.92</td>
+    </tr>
+    <tr>
+      <td>2025-01-10 22:00:00+00:00</td>
+      <td>2,447.00</td>
+      <td>2,911.08</td>
+    </tr>
+    <tr>
+      <td>2025-01-10 23:00:00+00:00</td>
+      <td>1,979.00</td>
+      <td>2,911.53</td>
+    </tr>
+  </tbody>
+</table>
+    <h2>File kết quả</h2><ul>
+    <li><a href="test_metrics.csv">Metric từng horizon</a></li>
+    <li><a href="test_baseline_comparison.csv">So sánh persistence</a></li>
+    <li><a href="test_predictions.csv">Toàn bộ dự báo và timestamp</a></li>
+    <li><a href="training_log.csv">Log từng epoch</a></li>
+    <li><a href="configuration.csv">Cấu hình lần chạy</a></li>
+    </ul>
+    <p>Thí nghiệm một seed; không dùng test để điều chỉnh cấu hình.
+    Europe/Paris và đơn vị target là giả định cần xác nhận với tài liệu dữ liệu.
+    Các cửa sổ qua slot DST chưa xác định đã được loại.</p>
+    </body></html>

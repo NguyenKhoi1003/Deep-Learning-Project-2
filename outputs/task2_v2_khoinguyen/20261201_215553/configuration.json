@@ -1,0 +1,105 @@
+{
+  "raw_rows": 51864,
+  "timezone_assumption": "Europe/Paris",
+  "time_axis": "UTC, hourly elapsed time; calendar features in source timezone",
+  "ambiguous_raw_rows_excluded": 12,
+  "hourly_rows": 51864,
+  "missing_UTC_slots": 12,
+  "missing_policy": "keep NaN; exclude any window with missing input or target; no imputation",
+  "csv_file": "Energy Production Dataset.csv",
+  "csv_sha256": "1b7e7f3622e39166f719ea834ba7c837757f6a47e3b31f79b02d9df0bcc4a46a",
+  "pred_column": "Production",
+  "feature_columns": [
+    "Production",
+    "hour_sin",
+    "hour_cos",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "future_calendar_columns": [
+    "hour_sin",
+    "hour_cos",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "lookback": 24,
+  "horizon": 5,
+  "alignment": "input [t-lookback,...,t-1]; output [t,...,t+horizon-1]",
+  "evaluation": "rolling origin; observed history available before every forecast; stride=1",
+  "target_unit": "MWh assumed from original notebook; confirm with dataset documentation",
+  "scaling": "MinMaxScaler fit only on observed train Production; calendar unchanged; no clipping",
+  "train_target_min": 140.0,
+  "train_target_max": 22634.0,
+  "splits": {
+    "train": {
+      "start_position": 0,
+      "stop_position_exclusive": 36304,
+      "start_UTC": "2019-12-31 23:00:00+00:00",
+      "end_UTC": "2024-02-21 14:00:00+00:00",
+      "rows": 36304,
+      "windows": 36156,
+      "excluded_missing_windows": 120,
+      "X_shape": [
+        36156,
+        24,
+        5
+      ],
+      "y_shape": [
+        36156,
+        5,
+        1
+      ]
+    },
+    "validation": {
+      "start_position": 36304,
+      "stop_position_exclusive": 44084,
+      "start_UTC": "2024-02-21 15:00:00+00:00",
+      "end_UTC": "2025-01-10 18:00:00+00:00",
+      "rows": 7780,
+      "windows": 7746,
+      "excluded_missing_windows": 30,
+      "X_shape": [
+        7746,
+        24,
+        5
+      ],
+      "y_shape": [
+        7746,
+        5,
+        1
+      ]
+    },
+    "test": {
+      "start_position": 44084,
+      "stop_position_exclusive": 51864,
+      "start_UTC": "2025-01-10 19:00:00+00:00",
+      "end_UTC": "2025-11-30 22:00:00+00:00",
+      "rows": 7780,
+      "windows": 7746,
+      "excluded_missing_windows": 30,
+      "X_shape": [
+        7746,
+        24,
+        5
+      ],
+      "y_shape": [
+        7746,
+        5,
+        1
+      ]
+    }
+  },
+  "seed": 42,
+  "units": 64,
+  "max_epochs": 40,
+  "batch_size": 128,
+  "shuffle_train_windows": true,
+  "architecture": "2 LSTM encoders + dropout + LSTM decoder + attention + residual forecast",
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "nonnegative_forecast": true,
+  "keras": "3.15.1",
+  "torch": "2.9.1+cu128",
+  "early_stopping_patience": 8,
+  "lr_patience": 3
+}

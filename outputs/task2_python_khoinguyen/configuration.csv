@@ -1,0 +1,2 @@
+data_file,features,target,timezone_assumption,n_steps,n_pred,units,batch_size,max_epochs,best_epoch,seed,train_end,val_end,train_windows,validation_windows,test_windows
+C:\Users\ADMIN\Renewable-Energy-Forecasting\Energy Production Dataset.csv,"Production, hour_sin, hour_cos, doy_sin, doy_cos",Production,Europe/Paris,24,5,64,128,20,7,42,36304,44084,36156,7746,7746

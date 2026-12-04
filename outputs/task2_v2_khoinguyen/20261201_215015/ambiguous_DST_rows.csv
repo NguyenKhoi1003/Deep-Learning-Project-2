@@ -1,0 +1,13 @@
+Date,Start_Hour,End_Hour,Source,Day_of_Year,Day_Name,Month_Name,Season,Production,local_timestamp,reason
+10/26/2025,2,3,Wind,299,Sunday,October,Fall,10423,2025-10-26 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/26/2025,2,3,Wind,299,Sunday,October,Fall,9674,2025-10-26 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/27/2024,2,3,Wind,301,Sunday,October,Fall,1876,2024-10-27 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/27/2024,2,3,Wind,301,Sunday,October,Fall,1601,2024-10-27 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/29/2023,2,3,Wind,302,Sunday,October,Fall,15488,2023-10-29 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/29/2023,2,3,Wind,302,Sunday,October,Fall,15218,2023-10-29 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/30/2022,2,3,Wind,303,Sunday,October,Fall,3262,2022-10-30 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/30/2022,2,3,Wind,303,Sunday,October,Fall,3107,2022-10-30 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/31/2021,2,3,Wind,304,Sunday,October,Fall,4784,2021-10-31 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/31/2021,2,3,Wind,304,Sunday,October,Fall,4462,2021-10-31 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/25/2020,2,3,Wind,299,Sunday,October,Fall,11001,2020-10-25 02:00:00,ambiguous_DST_order_without_UTC_offset
+10/25/2020,2,3,Wind,299,Sunday,October,Fall,10696,2020-10-25 02:00:00,ambiguous_DST_order_without_UTC_offset

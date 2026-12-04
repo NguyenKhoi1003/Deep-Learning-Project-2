@@ -1,0 +1,3 @@
+# Preserve exported experiment artifacts byte for byte, including historical logs.
+/outputs/task2*_khoinguyen/** -text -whitespace
+"Energy Production Dataset.csv" -text -whitespace
